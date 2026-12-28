@@ -1,9 +1,9 @@
 package com.juniorgonzalez.spring.configuration;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import org.hibernate.SessionFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.orm.hibernate5.HibernateTransactionManager;
 import org.springframework.orm.hibernate5.LocalSessionFactoryBean;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
@@ -15,46 +15,22 @@ import java.util.Properties;
 @EnableTransactionManagement
 public class DataBaseConfiguration {
 
-    @Bean
-    public LocalSessionFactoryBean sessionFactory() {
+    @Bean(name = {"sessionFactory", "entityManagerFactory"})
+    public LocalSessionFactoryBean sessionFactory(DataSource dataSource,
+                                                  @Value("${app.hibernate.ddl-auto}") String ddlAuto) {
+        Properties properties = new Properties();
+        properties.put("hibernate.hbm2ddl.auto", ddlAuto);
+        properties.put("hibernate.show_sql", "true");
 
         LocalSessionFactoryBean sessionFactoryBean = new LocalSessionFactoryBean();
-        sessionFactoryBean.setDataSource(dataSource());
-        sessionFactoryBean.setPackagesToScan("com.juniorgonzalez.model");
-        sessionFactory().setHibernateProperties(hibernateProperties());
-
+        sessionFactoryBean.setDataSource(dataSource);
+        sessionFactoryBean.setPackagesToScan("com.juniorgonzalez.spring.model");
+        sessionFactoryBean.setHibernateProperties(properties);
         return sessionFactoryBean;
-
     }
 
     @Bean
-    public DataSource dataSource() {
-
-        DriverManagerDataSource dataSource = new DriverManagerDataSource();
-        dataSource.setDriverClassName("com.mysql.jdbc.Driver");
-        dataSource.setUrl("jdbc:mysql://localhost:3306/bancodedados");
-        dataSource.setUsername("usuariobd");
-        dataSource.setPassword("senhabd");
-
-        return dataSource;
+    public HibernateTransactionManager transactionManager(SessionFactory sessionFactory) {
+        return new HibernateTransactionManager(sessionFactory);
     }
-
-    public Properties hibernateProperties() {
-        Properties properties = new Properties();
-        properties.put("hibernate.dialect", "hibernate.dialect");
-        properties.put("show_sql", "true");
-
-        return properties;
-    }
-
-    @Bean
-    @Autowired
-    public HibernateTransactionManager transactionManager() {
-
-        HibernateTransactionManager hibernateTransactionManager = new HibernateTransactionManager();
-        hibernateTransactionManager.setSessionFactory(sessionFactory().getObject());
-
-        return hibernateTransactionManager;
-    }
-
 }

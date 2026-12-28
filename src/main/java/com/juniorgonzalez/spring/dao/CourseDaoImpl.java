@@ -1,9 +1,14 @@
 package com.juniorgonzalez.spring.dao;
 
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.juniorgonzalez.spring.model.Course;
 
 import java.util.List;
 
+@Repository
+@Transactional
 public class CourseDaoImpl extends AbstractSession implements CourseDao{
     @Override
     public void saveCourse(Course course) {
@@ -55,7 +60,7 @@ public class CourseDaoImpl extends AbstractSession implements CourseDao{
     public List<Course> findByIdTeacher(Long idTeacher) {
 
         return (List<Course>) getSession().createQuery(
-                "from Course c join c.teacher t where t.idTeacher = :idTeacher")
+                "select c from Course c join c.teacher t where t.idTeacher = :idTeacher")
                 .setParameter("idTeacher", idTeacher).list();
     }
 }

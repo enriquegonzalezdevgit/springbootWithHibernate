@@ -12,7 +12,7 @@ public class TeacherSocialMedia implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private  Long idTeacherSocialMedia;
 
-    @Column(name="nicname")
+    @Column(name="nickname")
     private String nickname;
 
     @ManyToOne(fetch = FetchType.EAGER)

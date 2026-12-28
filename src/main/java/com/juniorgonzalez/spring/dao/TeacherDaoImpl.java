@@ -1,9 +1,14 @@
 package com.juniorgonzalez.spring.dao;
 
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.juniorgonzalez.spring.model.Teacher;
 
 import java.util.List;
 
+@Repository
+@Transactional
 public class TeacherDaoImpl extends AbstractSession implements  TeacherDao {
 
 
